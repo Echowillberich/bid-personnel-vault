@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+runtime
+.venv
+logs
+_upload_staging
+投标人员资料库
+示例测试数据
