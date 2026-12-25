@@ -152,6 +152,14 @@ function renderTemplateAnalysis(cfg) {
   state.currentTemplateConfig = cfg;
   state.currentTemplatePath = cfg.template_path || "";
   const box = document.getElementById("tpl-analysis-box");
+  const dz = document.getElementById("tpl-dropzone");
+  const dzTitle = document.getElementById("tpl-dropzone-title");
+  const dzHint = document.getElementById("tpl-dropzone-hint");
+  if (dz && cfg.template_filename) {
+    dz.classList.add("is-loaded");
+    if (dzTitle) dzTitle.textContent = `已加载模板：${cfg.template_filename}`;
+    if (dzHint) dzHint.textContent = "点击或拖入新的 .docx 文件即可替换当前模板";
+  }
 
   const fieldOpts = (selectedKey) =>
     `<option value="">-- 不填充 --</option>` +
@@ -194,21 +202,20 @@ function renderTemplateAnalysis(cfg) {
     : "工作履历与项目业绩栏";
 
   box.innerHTML = `
-    <div class="role-box" style="background:#f8fbff; border-color:#bfdbfe;">
-      <div style="margin-bottom:8px;"><strong>当前模板：</strong><code>${escapeHtml(cfg.template_filename)}</code></div>
+    <div class="role-box tpl-result-card">
       ${sumHtml}
       <div style="margin-bottom:8px;">
         <strong>识别到的附图章节（自动按 1.1→1.2 递增并驱动本次必交资料）：</strong>
-        <div style="margin-top:5px; display:flex; flex-wrap:wrap; gap:6px;">${subHeadingsHtml || '<span class="badge badge-warn">未检测到编号小标题</span>'}</div>
+        <div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:6px;">${subHeadingsHtml || '<span class="badge badge-warn">未检测到编号小标题</span>'}</div>
       </div>
       <div style="margin-bottom:8px; font-size:12px; color:var(--ok-text);">
         <strong>留白保护区：</strong>${escapeHtml(blankZones)}（套打时保持空白，交由您自行撰写履历）
       </div>
       ${
         cfg.has_resume_table
-          ? `<details>
-              <summary style="cursor:pointer; font-weight:600; color:var(--brand-blue);">查看/微调简历表客观单元格映射（共 ${cfg.resume_table.mappings.length} 项）</summary>
-              <table class="data-table" style="margin-top:8px;">
+          ? `<details class="tpl-details">
+              <summary>查看/微调简历表客观单元格映射（共 ${cfg.resume_table.mappings.length} 项）</summary>
+              <table class="data-table" style="margin-top:10px;">
                 <thead><tr><th>Word 表格原表头</th><th>绑定人员库客观字段</th></tr></thead>
                 <tbody>${mappingRows}</tbody>
               </table>
@@ -888,7 +895,7 @@ function renderSocialSecurityGallery(res) {
         .join("");
 
       return `
-        <div class="role-box" style="background:#f8fbff;">
+        <div class="role-box">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <strong>${escapeHtml(r.name)} — 命中文件：<code>${escapeHtml(r.source_file)}</code></strong>
             <span class="badge badge-ok">${escapeHtml(r.bundled_pages_desc)}</span>
@@ -1112,7 +1119,7 @@ function renderLegacyPreviewPlan(plan) {
           <label style="font-size:12.5px; display:inline-flex; align-items:center; gap:5px;">
             <input id="chk-set-vault-root" type="checkbox" /> 整理后同时将该目录设为主资料库路径
           </label>
-          <button class="btn btn-success" onclick="executeLegacyMigrationNow()">第二步：确认无误，一键执行物理文件夹归类</button>
+          <button class="btn btn-primary" onclick="executeLegacyMigrationNow()">确认无误，执行物理文件夹归类</button>
         </div>
       </div>
       <table class="data-table">
@@ -1321,19 +1328,53 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Step 1: Upload custom .docx template
-  document.getElementById("input-tpl-file").addEventListener("change", async (e) => {
-    const f = e.target.files[0];
-    if (!f) return;
+  // Step 1: Upload or drag-and-drop custom .docx template
+  async function handleTemplateFileUpload(file) {
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith(".docx")) {
+      showToast("请上传 .docx 格式的 Word 标书模板", "error");
+      return;
+    }
     const fd = new FormData();
-    fd.append("file", f);
+    fd.append("file", file);
     try {
       const res = await apiFetch("/api/templates/upload-analyze", { method: "POST", body: fd });
       renderTemplateAnalysis(res);
     } catch (err) {
       showToast(err.message, "error");
     }
+  }
+
+  document.getElementById("input-tpl-file").addEventListener("change", async (e) => {
+    const f = e.target.files[0];
+    await handleTemplateFileUpload(f);
+    e.target.value = "";
   });
+
+  const tplDropzone = document.getElementById("tpl-dropzone");
+  if (tplDropzone) {
+    ["dragenter", "dragover"].forEach((evtName) => {
+      tplDropzone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        tplDropzone.classList.add("is-dragover");
+      });
+    });
+    ["dragleave", "dragend"].forEach((evtName) => {
+      tplDropzone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        tplDropzone.classList.remove("is-dragover");
+      });
+    });
+    tplDropzone.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      tplDropzone.classList.remove("is-dragover");
+      const f = e.dataTransfer?.files?.[0];
+      await handleTemplateFileUpload(f);
+    });
+  }
 
   // Step 1: Fill & parse demo tender requirements
   document.getElementById("btn-fill-demo-req").addEventListener("click", () => {
@@ -1651,7 +1692,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <strong style="color:var(--ok-text); font-size:14px;">标书人员 Word 套打完成（共 ${res.exported_count} 人，章节已按 1.1 → 1.2 自动递增，履历区已留白）！</strong>
           </div>
           <div class="btn-row" style="margin-bottom:10px;">
-            <a class="btn btn-primary" href="/api/download?path=${encodeURIComponent(res.combined_docx_path)}">
+            <a class="btn" href="/api/download?path=${encodeURIComponent(res.combined_docx_path)}">
               下载《合并编号版完整人员标书 Word (.docx)》
             </a>
           </div>

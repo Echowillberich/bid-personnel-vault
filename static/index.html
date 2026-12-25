@@ -3,63 +3,64 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>投标人员资料离线核验、地区建库与标书套打系统</title>
+  <title>投标人员资料核验与智能建库系统</title>
   <meta name="description" content="纯离线本地运行的投标人员资格六维核验、按参保地/分公司三级目录建库、多人社保红框合成与Word标书自动编号套打系统" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <header class="app-header">
-    <div class="brand-block">
-      <div class="brand-logo">标核</div>
-      <div class="brand-title">
-        <h1>投标人员资料核验与智能建库系统</h1>
-        <span class="brand-subtitle">模板驱动按需核验 · 地区/分公司三级透明目录 · 标书自动递增编号套打</span>
+    <div class="header-inner">
+      <div class="brand-block">
+        <div class="brand-logo" aria-hidden="true">标核</div>
+        <div class="brand-title">
+          <h1>投标人员资料核验与智能建库系统</h1>
+        </div>
       </div>
-    </div>
 
-    <nav class="top-nav" aria-label="主导航">
-      <button id="nav-workflow" class="nav-tab active" data-view="workflow">项目核验与标书组卷</button>
-      <button id="nav-library" class="nav-tab" data-view="library">主人员资料库（按地区）</button>
-      <button id="nav-dicts" class="nav-tab" data-view="dicts">专业与等效证书词典</button>
-      <button id="nav-settings" class="nav-tab" data-view="settings">地区主体与本地存储设置</button>
-    </nav>
+      <nav class="top-nav" aria-label="主导航">
+        <button id="nav-workflow" class="nav-tab active" data-view="workflow">项目核验</button>
+        <button id="nav-library" class="nav-tab" data-view="library">人员主库</button>
+        <button id="nav-dicts" class="nav-tab" data-view="dicts">证书词典</button>
+        <button id="nav-settings" class="nav-tab" data-view="settings">系统设置</button>
+      </nav>
 
-    <div class="offline-badge" title="所有OCR、红章检测、文档合成均在本机127.0.0.1纯离线完成">
-      <span class="offline-dot"></span>
-      <span>100% 纯离线本机运行</span>
+      <div class="offline-badge" title="所有OCR、红章检测、文档合成均在本机 127.0.0.1 纯离线完成">
+        <span class="offline-dot" aria-hidden="true"></span>
+        <span>离线本机运行</span>
+      </div>
     </div>
   </header>
 
   <main class="main-shell">
     <!-- ==================== VIEW 1: 4-STEP BIDDING WORKFLOW ==================== -->
     <section id="view-workflow" class="view-panel active">
-      <div class="workflow-stepper">
+      <div class="workflow-stepper" role="tablist" aria-label="项目核验流程">
         <button id="step-btn-1" class="step-card active" data-step="1">
           <div class="step-num">1</div>
           <div class="step-meta">
-            <strong>模板解析与项目口径</strong>
-            <span>读 Word 模板表头与 1.1.1 附图项</span>
+            <strong>模板与项目口径</strong>
+            <span>解析表头与附图章节</span>
           </div>
         </button>
         <button id="step-btn-2" class="step-card" data-step="2">
           <div class="step-num">2</div>
           <div class="step-meta">
-            <strong>先查主库匹配选人</strong>
-            <span>区分“完全满足”与“缺件待补”</span>
+            <strong>主库匹配选人</strong>
+            <span>区分达标与缺件待补</span>
           </div>
         </button>
         <button id="step-btn-3" class="step-card" data-step="3">
           <div class="step-num">3</div>
           <div class="step-meta">
-            <strong>新资料分屏核验入库</strong>
-            <span>原件纠错 · 合格入库 · 拦截出单</span>
+            <strong>分屏核验入库</strong>
+            <span>原件纠错与合格归档</span>
           </div>
         </button>
         <button id="step-btn-4" class="step-card" data-step="4">
           <div class="step-num">4</div>
           <div class="step-meta">
-            <strong>多人社保红框 &amp; 标书套打</strong>
-            <span>跨页留章 · 1.1→1.2 自动编号导出</span>
+            <strong>社保合成与套打</strong>
+            <span>红框留章与自动编号</span>
           </div>
         </button>
       </div>
@@ -67,39 +68,45 @@
       <!-- STEP 1: Template & Project Requirements -->
       <div id="substep-1" class="substep-pane active">
         <div class="two-col-grid">
-          <!-- Left: Word Template Reverse Parser -->
-          <div class="surface-card">
+          <!-- Card 1: Word Template Dropzone -->
+          <div class="surface-card card-flex-col">
             <div class="card-header">
-              <h2>① 上传本次标书空白简历 Word 模板（以模板为准）</h2>
-              <div class="btn-row">
-                <button id="btn-load-demo-tpl" class="btn btn-soft btn-sm">一键加载示例标书模板</button>
-                <label class="btn btn-primary btn-sm" style="cursor:pointer;">
-                  上传本地 .docx 模板
-                  <input id="input-tpl-file" type="file" accept=".docx" hidden />
-                </label>
+              <h2>① 上传标书简历模板</h2>
+              <button id="btn-load-demo-tpl" class="btn btn-sm" type="button">加载示例模板</button>
+            </div>
+
+            <label id="tpl-dropzone" class="dropzone" for="input-tpl-file">
+              <input id="input-tpl-file" type="file" accept=".docx" hidden />
+              <div class="dropzone-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <path d="M12 17v-6"></path>
+                  <path d="m9.5 13.5 2.5-2.5 2.5 2.5"></path>
+                </svg>
               </div>
-            </div>
-            <p style="margin:0 0 12px; color:var(--text-muted); font-size:12.5px;">
-              自动读取模板中的《人员汇总表》、《单人简历表》客观表头以及 <code>1.1.1 身份证 / 1.1.2 毕业证 / 1.1.5 社保证明</code> 等小标题，反向决定本次核验与附图清单；<strong>工作履历与项目业绩栏自动留空由您手写</strong>。
-            </p>
-            <div id="tpl-analysis-box" style="font-size:13px; color:var(--text-secondary);">
-              <div class="role-box">暂未加载模板（可点击右上角“一键加载示例标书模板”体验自动解析，或上传您的招标文件人员表 .docx）。</div>
-            </div>
+              <div id="tpl-dropzone-title" class="dropzone-title">点击上传或将 .docx 模板拖拽至此处</div>
+              <div id="tpl-dropzone-hint" class="dropzone-hint">
+                自动读取汇总表、简历表客观表头及 <code>1.1.1</code> 附图目录，工作履历栏自动留空
+              </div>
+            </label>
+
+            <div id="tpl-analysis-box" class="tpl-analysis-wrap"></div>
           </div>
 
-          <!-- Right: Tender Snippet Parser & Benchmark Date -->
+          <!-- Card 2: Tender Snippet Parser & Benchmark Date -->
           <div class="surface-card">
             <div class="card-header">
-              <h2>② 项目基准日、有效期口径与招标要求预填</h2>
-              <button id="btn-fill-demo-req" class="btn btn-soft btn-sm">填入示例招标要求</button>
+              <h2>② 项目基准日与招标要求预填</h2>
+              <button id="btn-fill-demo-req" class="btn btn-sm" type="button">填入示例要求</button>
             </div>
-            <div class="form-grid" style="margin-bottom:12px;">
+            <div class="form-grid" style="margin-bottom:16px;">
               <div class="field-group">
                 <label for="proj-name">投标/备案项目名称</label>
                 <input id="proj-name" type="text" value="2026智慧政务平台建设投标项目" />
               </div>
               <div class="field-group">
-                <label for="proj-benchmark-date">核验基准日（如开标/截止日）</label>
+                <label for="proj-benchmark-date">核验基准日（开标/截止日）</label>
                 <input id="proj-benchmark-date" type="date" value="2026-12-25" />
               </div>
               <div class="field-group">
@@ -126,24 +133,29 @@
               </div>
             </div>
 
-            <div class="field-group" style="margin-bottom:10px;">
-              <label for="proj-raw-req">粘贴招标文件“人员资格要求”文字片段（离线自动拆解岗位条件）：</label>
+            <div class="field-group" style="margin-bottom:14px;">
+              <label for="proj-raw-req">招标文件“人员资格要求”片段（离线拆解岗位条件）</label>
               <textarea id="proj-raw-req" rows="4" placeholder="粘贴招标文件中的岗位人数、学历、专业、年限、职称/资格证书要求..."></textarea>
             </div>
             <div class="btn-row">
-              <button id="btn-parse-req" class="btn">离线提取预填岗位条件</button>
-              <button id="btn-add-empty-role" class="btn">+ 手动新增岗位</button>
+              <button id="btn-parse-req" class="btn" type="button">离线提取岗位条件</button>
+              <button id="btn-add-empty-role" class="btn" type="button">+ 手动新增岗位</button>
             </div>
           </div>
         </div>
 
-        <!-- Roles Editor -->
+        <!-- Card 3: Roles Editor -->
         <div class="surface-card">
           <div class="card-header">
-            <h3>③ 本项目各岗位资格条件与必交材料确认（人工微调）</h3>
-            <button id="btn-save-project-match" class="btn btn-primary">保存项目规则并进入第 2 步：检索主人员库 →</button>
+            <div>
+              <h3>③ 各岗位资格条件与必交材料确认</h3>
+              <span class="card-subtitle">由模板小标题反向同步必交材料清单，可按岗位要求微调</span>
+            </div>
           </div>
           <div id="project-roles-container"></div>
+          <div class="card-footer-end">
+            <button id="btn-save-project-match" class="btn btn-primary" type="button">保存项目规则并检索主人员库</button>
+          </div>
         </div>
       </div>
 
@@ -153,15 +165,17 @@
           <div class="card-header">
             <div>
               <h2 id="step2-proj-title">主库智能筛选匹配结果</h2>
-              <span style="font-size:12.5px; color:var(--text-muted);">优先调用库内已核验合格人员；若库内人数不足，可前往第 3 步批量核验新交资料并择优入库。</span>
+              <span class="card-subtitle">优先选用库内已核验合格人员；若库内人数不足，可前往第 3 步批量核验新资料入库</span>
             </div>
             <div class="btn-row">
-              <button id="btn-refresh-match" class="btn">重新检索主库</button>
-              <button id="btn-goto-step3" class="btn btn-soft">库内缺人？去第 3 步筛选新资料入库 →</button>
-              <button id="btn-confirm-selection-step4" class="btn btn-primary">锁定已选人员，去第 4 步关联社保并导出 Word →</button>
+              <button id="btn-refresh-match" class="btn btn-sm" type="button">重新检索主库</button>
+              <button id="btn-goto-step3" class="btn btn-sm" type="button">去第 3 步核验新资料</button>
             </div>
           </div>
           <div id="library-match-results"></div>
+          <div class="card-footer-end">
+            <button id="btn-confirm-selection-step4" class="btn btn-primary" type="button">锁定已选人员并进入第 4 步</button>
+          </div>
         </div>
       </div>
 
@@ -170,13 +184,13 @@
         <div class="surface-card">
           <div class="card-header">
             <div>
-              <h2>批量导入新人员资料文件夹（纯离线 OCR 扫描 + 六维初核）</h2>
-              <span style="font-size:12.5px; color:var(--text-muted);">支持“按人分文件夹”或“地区/姓名/”两级文件夹拖入；自动揪出原始花名册错误、过期证件与缺章问题。</span>
+              <h2>批量导入新人员资料文件夹（离线 OCR + 六维初核）</h2>
+              <span class="card-subtitle">支持“按人分文件夹”或“地区/姓名/”两级目录；自动比对原始花名册错误、过期证件与缺章风险</span>
             </div>
             <div class="btn-row">
-              <button id="btn-scan-demo-batch" class="btn btn-soft">一键扫描示例新资料批次（3人：含纠错与过期拦截）</button>
-              <label class="btn btn-primary" style="cursor:pointer;">
-                选择本地人员文件夹上传核验
+              <button id="btn-scan-demo-batch" class="btn btn-sm" type="button">加载示例新资料批次</button>
+              <label class="btn btn-sm" style="cursor:pointer;">
+                选择人员文件夹上传
                 <input id="input-batch-folder" type="file" webkitdirectory directory multiple hidden />
               </label>
             </div>
@@ -184,16 +198,16 @@
 
           <div class="form-grid" style="align-items:end;">
             <div class="field-group" style="grid-column: span 2;">
-              <label for="local-batch-path">或直接输入本机文件夹绝对路径（Windows 如 <code>D:\待核验人员批次</code>）：</label>
+              <label for="local-batch-path">或输入本机文件夹绝对路径（如 <code>D:\待核验人员批次</code>）</label>
               <input id="local-batch-path" type="text" placeholder="输入本地人员资料文件夹路径..." />
             </div>
             <div class="field-group">
-              <label for="batch-default-region">默认归属地区（若合同未识别到分公司时使用）</label>
+              <label for="batch-default-region">默认归属地区（未识别到分公司时使用）</label>
               <select id="batch-default-region"></select>
             </div>
             <div class="btn-row">
-              <button id="btn-scan-local-path" class="btn">扫描该本地路径</button>
-              <button id="btn-export-issues-xlsx" class="btn btn-danger-outline" style="display:none;">导出《核验问题与补件反馈单.xlsx》</button>
+              <button id="btn-scan-local-path" class="btn" type="button">扫描本地路径</button>
+              <button id="btn-export-issues-xlsx" class="btn btn-danger-outline" type="button" style="display:none;">导出问题与补件反馈单</button>
             </div>
           </div>
         </div>
@@ -208,13 +222,13 @@
               <div class="viewer-toolbar">
                 <strong id="viewer-doc-title" style="font-size:13px;">原件预览画布</strong>
                 <div class="btn-row">
-                  <button id="btn-prev-page" class="btn btn-sm">上一页</button>
+                  <button id="btn-prev-page" class="btn btn-sm viewer-btn" type="button">上一页</button>
                   <span id="viewer-page-indicator" style="font-size:12px;">1 / 1</span>
-                  <button id="btn-next-page" class="btn btn-sm">下一页</button>
-                  <button id="btn-zoom-out" class="btn btn-sm">缩小</button>
-                  <button id="btn-zoom-reset" class="btn btn-sm">100%</button>
-                  <button id="btn-zoom-in" class="btn btn-sm">放大</button>
-                  <button id="btn-rotate-img" class="btn btn-sm">旋转90°</button>
+                  <button id="btn-next-page" class="btn btn-sm viewer-btn" type="button">下一页</button>
+                  <button id="btn-zoom-out" class="btn btn-sm viewer-btn" type="button">缩小</button>
+                  <button id="btn-zoom-reset" class="btn btn-sm viewer-btn" type="button">100%</button>
+                  <button id="btn-zoom-in" class="btn btn-sm viewer-btn" type="button">放大</button>
+                  <button id="btn-rotate-img" class="btn btn-sm viewer-btn" type="button">旋转90°</button>
                 </div>
               </div>
               <div class="doc-type-tabs" id="viewer-attachment-tabs"></div>
@@ -222,11 +236,11 @@
                 <img id="viewer-image" src="" alt="原件扫描件预览" />
               </div>
               <div class="contract-pages-bar" id="viewer-contract-bar" style="display:none;">
-                <span><strong>劳动合同导出标书抽取页（默认 1, 3, 9 页）：</strong></span>
-                <input id="wb-contract-pages" type="text" style="width:120px; padding:3px 8px; font-size:12px;" value="1,3,9" />
-                <button id="btn-jump-p1" class="btn btn-sm">看P1首页</button>
-                <button id="btn-jump-p3" class="btn btn-sm">看P3期限页</button>
-                <button id="btn-jump-p9" class="btn btn-sm">看P9盖章页</button>
+                <span><strong>劳动合同抽取页（默认 1, 3, 9 页）：</strong></span>
+                <input id="wb-contract-pages" type="text" class="viewer-inline-input" value="1,3,9" />
+                <button id="btn-jump-p1" class="btn btn-sm viewer-btn" type="button">P1 首页</button>
+                <button id="btn-jump-p3" class="btn btn-sm viewer-btn" type="button">P3 期限页</button>
+                <button id="btn-jump-p9" class="btn btn-sm viewer-btn" type="button">P9 盖章页</button>
               </div>
             </div>
 
@@ -240,7 +254,7 @@
               <div id="wb-hr-diff-box" class="hr-diff-alert" style="display:none;"></div>
               <div id="wb-checks-list" class="check-list"></div>
 
-              <div class="form-grid" style="margin-bottom:12px;">
+              <div class="form-grid" style="margin-bottom:14px;">
                 <div class="field-group">
                   <label>姓名（以身份证/证书原件为准）</label>
                   <input id="wb-name" type="text" />
@@ -259,14 +273,14 @@
                 </div>
                 <div class="field-group">
                   <label>学历层次 / 是否全日制</label>
-                  <div style="display:flex; gap:6px; align-items:center;">
+                  <div style="display:flex; gap:10px; align-items:center;">
                     <select id="wb-edu-level">
                       <option value="专科">专科</option>
                       <option value="本科">本科</option>
                       <option value="硕士">硕士</option>
                       <option value="博士">博士</option>
                     </select>
-                    <label style="display:flex; align-items:center; gap:4px; white-space:nowrap;">
+                    <label class="inline-check">
                       <input id="wb-full-time" type="checkbox" checked /> 全日制
                     </label>
                   </div>
@@ -289,7 +303,7 @@
                 </div>
                 <div class="field-group">
                   <label>证书编号 / 批准日期</label>
-                  <div style="display:flex; gap:6px;">
+                  <div style="display:flex; gap:8px;">
                     <input id="wb-cert-no" type="text" placeholder="证书编号" />
                     <input id="wb-cert-issue" type="date" title="发证/批准日期" />
                   </div>
@@ -304,22 +318,20 @@
                 </div>
               </div>
 
-              <div class="role-box" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
-                <label style="display:flex; align-items:center; gap:7px; font-size:13px; cursor:pointer;">
+              <div class="role-box wb-confirm-bar">
+                <label class="inline-check" style="font-size:13px;">
                   <input id="wb-seal-confirmed" type="checkbox" />
                   <span><strong>人工确认劳动合同已签字盖章</strong> <span id="wb-seal-score-txt" style="color:var(--text-muted);"></span></span>
                 </label>
-                <div style="display:flex; align-items:center; gap:6px;">
-                  <span style="font-size:12.5px; color:var(--text-secondary);">拟分配本项目岗位：</span>
-                  <select id="wb-assign-role" style="width:160px;"></select>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:12.5px; color:var(--text-muted); white-space:nowrap;">分配本项目岗位：</span>
+                  <select id="wb-assign-role" style="width:170px;"></select>
                 </div>
               </div>
 
-              <div class="btn-row" style="justify-content:space-between;">
-                <button id="btn-wb-recheck" class="btn">修改后重新核验</button>
-                <div class="btn-row">
-                  <button id="btn-wb-admit" class="btn btn-success">合格存入主库（并加入本项目）</button>
-                </div>
+              <div class="card-footer-between">
+                <button id="btn-wb-recheck" class="btn" type="button">修改后重新核验</button>
+                <button id="btn-wb-admit" class="btn btn-primary" type="button">合格存入主库（并加入本项目）</button>
               </div>
             </div>
           </div>
@@ -331,10 +343,10 @@
         <div class="surface-card">
           <div class="card-header">
             <div>
-              <h2>① 本项目已锁定拟派团队名单（按章节顺序 1.1 → 1.2 → 1.3 自动编号）</h2>
-              <span style="font-size:12.5px; color:var(--text-muted);">可在此微调每人的劳动合同抽取页码（默认第 1、3、9 页）；工作履历栏将在导出的 Word 中留白供您填写。</span>
+              <h2>① 已锁定拟派团队名单（按 1.1 → 1.2 → 1.3 自动编号）</h2>
+              <span class="card-subtitle">可微调每人的劳动合同抽取页码（默认第 1、3、9 页）；工作履历栏将在导出的 Word 中留白</span>
             </div>
-            <button id="btn-back-to-step2" class="btn btn-sm">← 返回调整拟派人员</button>
+            <button id="btn-back-to-step2" class="btn btn-sm" type="button">返回调整拟派人员</button>
           </div>
           <div id="step4-roster-box"></div>
         </div>
@@ -342,20 +354,20 @@
         <div class="surface-card">
           <div class="card-header">
             <div>
-              <h2>② 关联最新多人社保证明文件夹（临时红框标注 + 跨页保留表头与公章，不入主库）</h2>
-              <span style="font-size:12.5px; color:var(--text-muted);">若本次模板包含社保证明项，拖入多人参保花名册 PDF/图片即可自动定位并画红色方框；跨页花名册自动提取“首页单位表头 + 本人红框页 + 尾页公章页”。</span>
+              <h2>② 关联最新多人社保证明（临时红框标注 + 跨页保留表头与公章）</h2>
+              <span class="card-subtitle">自动定位姓名并绘制红框；跨页花名册自动提取“首页单位表头 + 本人红框页 + 尾页公章页”</span>
             </div>
             <div class="btn-row">
-              <button id="btn-demo-social-security" class="btn btn-soft">一键匹配示例跨页多人社保花名册</button>
-              <label class="btn btn-primary" style="cursor:pointer;">
-                上传多人社保证明文件 (PDF/图片)
+              <button id="btn-demo-social-security" class="btn btn-sm" type="button">匹配示例社保花名册</button>
+              <label class="btn btn-sm" style="cursor:pointer;">
+                上传社保证明 (PDF/图片)
                 <input id="input-ss-files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png" hidden />
               </label>
             </div>
           </div>
-          <div class="btn-row" style="margin-bottom:10px;">
-            <input id="local-ss-path" type="text" style="max-width:460px;" placeholder="或输入本机多人社保文件夹路径（如 D:\2026年12月最新社保）" />
-            <button id="btn-local-ss-match" class="btn">匹配该本地社保目录</button>
+          <div class="btn-row" style="margin-bottom:12px;">
+            <input id="local-ss-path" type="text" style="max-width:440px;" placeholder="或输入本机多人社保文件夹路径（如 D:\2026年12月最新社保）" />
+            <button id="btn-local-ss-match" class="btn" type="button">匹配本地社保目录</button>
           </div>
           <div id="ss-match-gallery"></div>
         </div>
@@ -363,12 +375,14 @@
         <div class="surface-card">
           <div class="card-header">
             <div>
-              <h2>③ 一键导出套打完成的标书人员 Word 文档</h2>
-              <span style="font-size:12.5px; color:var(--text-muted);">自动填好《汇总表》及每人《简历表》客观字段，章节自动递增（1.1→1.1.1…、1.2→1.2.1…），对应证件扫描件、合同 1/3/9 页及红框社保精准插在各小标题下方。</span>
+              <h2>③ 导出套打完成的标书人员 Word 文档</h2>
+              <span class="card-subtitle">自动填充汇总表与简历表客观字段，章节自动递增，证件、合同 1/3/9 页及红框社保按小标题精准插入</span>
             </div>
-            <button id="btn-export-final-docx" class="btn btn-success" style="font-size:14px; padding:10px 20px;">生成合并编号版标书 Word 文档</button>
           </div>
           <div id="export-download-box"></div>
+          <div class="card-footer-end">
+            <button id="btn-export-final-docx" class="btn btn-primary" type="button">生成合并编号版标书 Word 文档</button>
+          </div>
         </div>
       </div>
     </section>
@@ -376,48 +390,48 @@
     <!-- ==================== VIEW 2: MASTER PERSONNEL LIBRARY (BY REGION) ==================== -->
     <section id="view-library" class="view-panel">
       <!-- Legacy D:\投标人员资料库 Excel Regional Migration Card -->
-      <div class="surface-card" style="border-color:#bfdbfe; background:#f8fbff;">
+      <div class="surface-card">
         <div class="card-header">
           <div>
-            <h2>历史存量资料按 Excel“社保缴纳地”一键分地区整理（适配 <code>D:\投标人员资料库</code>）</h2>
-            <span style="font-size:12.5px; color:var(--text-muted);">
-              先读取 Excel 中的【姓名 + 社保缴纳地】生成归类预览表（预检阶段绝不移动任何文件），确认无误后一键整理为 <code>资料库\社保缴纳地\姓名\</code> 结构并支持一键撤销回滚。
+            <h2>历史存量资料按 Excel“社保缴纳地”分地区整理</h2>
+            <span class="card-subtitle">
+              先读取 Excel 中的【姓名 + 社保缴纳地】生成归类预览表（预检阶段不移动任何文件），确认后整理为 <code>资料库\社保缴纳地\姓名\</code> 并支持撤销回滚
             </span>
           </div>
-          <button id="btn-legacy-demo" class="btn btn-soft btn-sm">加载模拟未分地区旧库+Excel台账演示</button>
+          <button id="btn-legacy-demo" class="btn btn-sm" type="button">加载旧库与台账演示</button>
         </div>
 
-        <div class="form-grid" style="align-items:end; margin-bottom:10px;">
+        <div class="form-grid" style="align-items:end; margin-bottom:12px;">
           <div class="field-group">
-            <label for="legacy-target-dir">待整理的旧资料库路径（Windows 默认 <code>D:\投标人员资料库</code>）</label>
+            <label for="legacy-target-dir">待整理的旧资料库路径（默认 <code>D:\投标人员资料库</code>）</label>
             <input id="legacy-target-dir" type="text" value="D:\投标人员资料库" placeholder="例如 D:\投标人员资料库" />
           </div>
           <div class="field-group">
-            <label for="legacy-excel-path">含“社保缴纳地”的 Excel 台账路径（若放在旧资料库内可留空自动识别）</label>
-            <div style="display:flex; gap:6px;">
-              <input id="legacy-excel-path" type="text" placeholder="可输入本地路径，或点右侧选择 Excel 上传" />
-              <label class="btn btn-sm" style="white-space:nowrap; cursor:pointer;">
-                选择Excel
+            <label for="legacy-excel-path">含“社保缴纳地”的 Excel 台账路径（留空则自动识别）</label>
+            <div style="display:flex; gap:8px;">
+              <input id="legacy-excel-path" type="text" placeholder="输入本地路径，或点右侧选择 Excel 上传" />
+              <label class="btn" style="white-space:nowrap; cursor:pointer;">
+                选择 Excel
                 <input id="input-legacy-excel-file" type="file" accept=".xlsx,.xlsm,.csv" hidden />
               </label>
             </div>
           </div>
           <div class="btn-row">
-            <button id="btn-legacy-preview" class="btn btn-primary">第一步：生成地区归类预检方案（不移动文件）</button>
+            <button id="btn-legacy-preview" class="btn" type="button">生成地区归类预检方案</button>
           </div>
         </div>
 
         <div id="legacy-preview-box"></div>
       </div>
 
-      <div id="expiry-alert-banner" class="surface-card" style="display:none; background:#fffbeb; border-color:#f59e0b;"></div>
+      <div id="expiry-alert-banner" class="surface-card alert-banner-warn" style="display:none;"></div>
 
       <div class="library-split">
         <aside class="surface-card">
           <div class="card-header">
-            <h3>按地区分类导航</h3>
+            <h3>按地区分类</h3>
           </div>
-          <p style="font-size:12px; color:var(--text-muted); margin-top:0;">地区对应参保地 / 签约分公司，与本地硬盘 <code>资料库\地区\姓名\</code> 实时同步。</p>
+          <p class="helper-paragraph">地区对应参保地或签约分公司，与本地硬盘 <code>资料库\地区\姓名\</code> 实时同步。</p>
           <div id="library-region-tree"></div>
         </aside>
 
@@ -426,7 +440,7 @@
             <h2 id="library-list-title">主人员资料库</h2>
             <div class="btn-row">
               <input id="library-search-input" type="text" style="width:240px;" placeholder="搜索姓名 / 身份证号 / 学历..." />
-              <button id="btn-library-search" class="btn">搜索</button>
+              <button id="btn-library-search" class="btn" type="button">搜索</button>
             </div>
           </div>
           <div id="library-table-wrap"></div>
@@ -439,19 +453,19 @@
       <div class="two-col-grid">
         <div class="surface-card">
           <div class="card-header">
-            <h2>专业大类词典（离线匹配“XX相关专业”）</h2>
-            <button id="btn-add-major-cat" class="btn btn-sm">+ 新增专业大类</button>
+            <h2>专业大类词典</h2>
+            <button id="btn-add-major-cat" class="btn btn-sm" type="button">+ 新增专业大类</button>
           </div>
-          <p style="font-size:12.5px; color:var(--text-muted); margin-top:0;">当招标要求写“计算机类”时，自动匹配下方包含的所有细分专业名称；支持随时扩充并永久保存。</p>
+          <p class="helper-paragraph">当招标要求写“计算机类”时，离线自动匹配下方包含的所有细分专业名称；支持随时扩充保存。</p>
           <div id="dict-majors-box"></div>
         </div>
 
         <div class="surface-card">
           <div class="card-header">
             <h2>等效与替代证书词典</h2>
-            <button id="btn-add-equiv-cat" class="btn btn-sm">+ 新增等效证书组</button>
+            <button id="btn-add-equiv-cat" class="btn btn-sm" type="button">+ 新增等效证书组</button>
           </div>
-          <p style="font-size:12.5px; color:var(--text-muted); margin-top:0;">按招标文件允许范围维护等效或上级替代证书（如高级工程师与软考高项等效），建项目勾选一次永久复用。</p>
+          <p class="helper-paragraph">按招标文件允许范围维护等效或上级替代证书（如高级工程师与软考高项等效），一次配置长期复用。</p>
           <div id="dict-certs-box"></div>
         </div>
       </div>
@@ -462,38 +476,40 @@
       <div class="two-col-grid">
         <div class="surface-card">
           <div class="card-header">
-            <h2>地区（参保地 / 签约分公司）与主体绑定</h2>
-            <button id="btn-new-region" class="btn btn-primary btn-sm">+ 新增地区/分公司</button>
+            <h2>地区与签约主体绑定</h2>
+            <button id="btn-new-region" class="btn btn-sm" type="button">+ 新增地区/分公司</button>
           </div>
-          <p style="font-size:12.5px; color:var(--text-muted); margin-top:0;">
-            入库识别到劳动合同上的分公司名称时自动归入对应地区；修改人员地区时，本地硬盘 <code>资料库\地区\姓名\</code> 文件夹自动同步迁移。
+          <p class="helper-paragraph">
+            识别到劳动合同上的分公司名称时自动归入对应地区；修改人员地区时，本地 <code>资料库\地区\姓名\</code> 文件夹自动同步迁移。
           </p>
           <div id="settings-regions-table"></div>
         </div>
 
-        <div class="surface-card">
+        <div class="surface-card card-flex-col">
           <div class="card-header">
-            <h2>本地透明文件夹路径与导出参数</h2>
+            <h2>本地透明存储路径与导出参数</h2>
           </div>
-          <div class="field-group" style="margin-bottom:12px;">
-            <label for="cfg-vault-root">本地人员资料库根目录（插U盘直接拷贝此目录即可完整备份）</label>
+          <div class="field-group" style="margin-bottom:14px;">
+            <label for="cfg-vault-root">本地人员资料库根目录（拷贝此目录即可完整备份）</label>
             <input id="cfg-vault-root" type="text" />
           </div>
-          <div class="form-grid" style="margin-bottom:14px;">
+          <div class="form-grid" style="margin-bottom:16px;">
             <div class="field-group">
               <label for="cfg-company-name">默认总公司标准全称</label>
               <input id="cfg-company-name" type="text" />
             </div>
             <div class="field-group">
-              <label for="cfg-export-dpi">插入标书 Word 扫描件清晰度 (DPI)</label>
+              <label for="cfg-export-dpi">插入 Word 扫描件清晰度 (DPI)</label>
               <select id="cfg-export-dpi">
-                <option value="150">150 DPI（体积紧凑，适合几十人大型标书）</option>
-                <option value="180">180 DPI（推荐：公章字迹清晰且体积适中）</option>
+                <option value="150">150 DPI（体积紧凑，适合大型标书）</option>
+                <option value="180">180 DPI（推荐：公章清晰且体积适中）</option>
                 <option value="240">240 DPI（超清打印级）</option>
               </select>
             </div>
           </div>
-          <button id="btn-save-settings" class="btn btn-primary">保存本地设置</button>
+          <div class="card-footer-end" style="margin-top:auto;">
+            <button id="btn-save-settings" class="btn btn-primary" type="button">保存本地设置</button>
+          </div>
         </div>
       </div>
     </section>
@@ -504,7 +520,7 @@
     <div class="modal-dialog">
       <div class="card-header">
         <h3 id="modal-title">详情预览</h3>
-        <button id="btn-close-modal" class="btn btn-sm">关闭</button>
+        <button id="btn-close-modal" class="btn btn-sm" type="button">关闭</button>
       </div>
       <div id="modal-body"></div>
     </div>
